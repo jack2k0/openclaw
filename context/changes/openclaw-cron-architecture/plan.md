@@ -112,16 +112,16 @@ Each phase is reversible independently. Remove caller imports and restore the pr
 
 #### Automated
 
-- [x] 1.1 Add the pure lifecycle model and closed transition results
-- [x] 1.2 Add and pass marker-state characterization tests
+- [x] 1.1 Add the pure lifecycle model and closed transition results — 73a554a6cde
+- [x] 1.2 Add and pass marker-state characterization tests — 73a554a6cde
 
 ### Phase 2: Migrate automatic reservation and activation
 
 #### Automated
 
-- [ ] 2.1 Route regular timer reservation and activation through the lifecycle model
-- [ ] 2.2 Route startup catch-up reservation and activation through the lifecycle model
-- [ ] 2.3 Pass automatic scheduling and duplicate-prevention regressions
+- [x] 2.1 Route regular timer reservation and activation through the lifecycle model
+- [x] 2.2 Route startup catch-up reservation and activation through the lifecycle model
+- [x] 2.3 Pass automatic scheduling and duplicate-prevention regressions
 
 ### Phase 3: Migrate release, completion and startup repair
 
