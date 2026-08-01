@@ -17,6 +17,7 @@ import {
 } from "./run-admission.js";
 import {
   activateCronRunState,
+  clearOwnedCronRunState,
   releaseQueuedCronRunState,
   reserveCronRunState,
 } from "./run-lifecycle.js";
@@ -344,7 +345,7 @@ async function executeStartupCatchupPlan(
           if (state.stopped || state.restartRecoveryPending) {
             job.state.lastError = previousLastError;
             const rollbackSnapshot = snapshotStoreForRollback(state);
-            delete job.state.runningAtMs;
+            clearOwnedCronRunState(job.state, startedAt);
             await persistOrRestore(state, rollbackSnapshot);
             releaseQueuedCronRun(state, candidate.jobId, candidate.reservationIdentity);
             return undefined;

@@ -119,17 +119,17 @@ Each phase is reversible independently. Remove caller imports and restore the pr
 
 #### Automated
 
-- [x] 2.1 Route regular timer reservation and activation through the lifecycle model
-- [x] 2.2 Route startup catch-up reservation and activation through the lifecycle model
-- [x] 2.3 Pass automatic scheduling and duplicate-prevention regressions
+- [x] 2.1 Route regular timer reservation and activation through the lifecycle model — 14f2cf1dcb5
+- [x] 2.2 Route startup catch-up reservation and activation through the lifecycle model — 14f2cf1dcb5
+- [x] 2.3 Pass automatic scheduling and duplicate-prevention regressions — 14f2cf1dcb5
 
 ### Phase 3: Migrate release, completion and startup repair
 
 #### Automated
 
-- [ ] 3.1 Route owned reservation cleanup through lifecycle transitions
-- [ ] 3.2 Route terminal and restart marker cleanup through lifecycle transitions
-- [ ] 3.3 Pass completion, restart and task-history regressions
+- [x] 3.1 Route owned reservation cleanup through lifecycle transitions
+- [x] 3.2 Route terminal and restart marker cleanup through lifecycle transitions
+- [x] 3.3 Pass completion, restart and task-history regressions
 
 ### Phase 4: Verify and package Architect evidence
 

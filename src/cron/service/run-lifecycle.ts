@@ -12,6 +12,7 @@ export type CronRunLifecycle =
 
 type CronRunTransitionRejection =
   | "invalid-state"
+  | "marker-mismatch"
   | "not-queued"
   | "reservation-mismatch"
   | "run-active";
@@ -106,6 +107,26 @@ export function releaseQueuedCronRunState(
   }
   delete state.queuedAtMs;
   return { kind: "applied", previous: current, current: { kind: "idle" } };
+}
+
+/** Clears only the durable marker owned by an exact process-local reservation. */
+export function clearOwnedCronRunState(
+  state: CronRunMarkerState,
+  expectedMarkerAtMs: number,
+): CronRunTransitionResult {
+  const previous = readCronRunLifecycle(state);
+  const queuedMatches = state.queuedAtMs === expectedMarkerAtMs;
+  const runningMatches = state.runningAtMs === expectedMarkerAtMs;
+  if (!queuedMatches && !runningMatches) {
+    return { kind: "rejected", reason: "marker-mismatch", current: previous };
+  }
+  if (queuedMatches) {
+    delete state.queuedAtMs;
+  }
+  if (runningMatches) {
+    delete state.runningAtMs;
+  }
+  return { kind: "applied", previous, current: readCronRunLifecycle(state) };
 }
 
 /** Clears lifecycle markers when the caller owns terminal or recovery policy. */

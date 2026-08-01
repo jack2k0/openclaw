@@ -30,6 +30,7 @@ import {
 } from "./run-admission.js";
 import {
   activateCronRunState,
+  clearOwnedCronRunState,
   releaseQueuedCronRunState,
   reserveCronRunState,
 } from "./run-lifecycle.js";
@@ -478,7 +479,7 @@ async function onAdmittedTimer(state: CronServiceState) {
                   stopAdmittingDueJobs = true;
                   job.state.lastError = previousLastError;
                   const rollbackSnapshot = snapshotStoreForRollback(state);
-                  delete job.state.runningAtMs;
+                  clearOwnedCronRunState(job.state, startedAt);
                   await persistOrRestore(state, rollbackSnapshot);
                   releaseQueuedCronRun(state, due.id, due.reservationIdentity);
                   return undefined;

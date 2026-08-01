@@ -19,6 +19,7 @@ import {
   isJobEnabled,
   recordScheduleComputeError,
 } from "./jobs.js";
+import { clearCronRunState } from "./run-lifecycle.js";
 import { type CronServiceState, emit } from "./state.js";
 import { tryFinishCronTaskRun, tryFinishCronTaskRunWithoutHistory } from "./task-runs.js";
 import {
@@ -85,8 +86,7 @@ export function applyJobResult(
     pacedNextRunAtMs: job.state.pacedNextRunAtMs,
     forcePreservedNextRunAtMs: job.state.forcePreservedNextRunAtMs,
   };
-  job.state.queuedAtMs = undefined;
-  job.state.runningAtMs = undefined;
+  clearCronRunState(job.state);
   job.state.pacedNextRunAtMs = undefined;
   job.state.forcePreservedNextRunAtMs = undefined;
   job.state.lastRunAtMs = result.startedAt;
@@ -522,8 +522,7 @@ export function applyTriggerNoFireResult(
   const previousNextRunAtMs = job.state.nextRunAtMs;
   const previousPacedNextRunAtMs = job.state.pacedNextRunAtMs;
   const previousForcePreservedNextRunAtMs = job.state.forcePreservedNextRunAtMs;
-  job.state.queuedAtMs = undefined;
-  job.state.runningAtMs = undefined;
+  clearCronRunState(job.state);
   job.updatedAtMs = result.endedAt;
   if (!result.triggerEval.busy && opts?.triggerOwnership !== "stale") {
     // A non-firing evaluation is successful scheduler work, not a payload run;

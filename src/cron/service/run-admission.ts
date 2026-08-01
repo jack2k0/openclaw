@@ -1,5 +1,6 @@
 // Shared execution admission for scheduled, manual, and on-exit cron runs.
 import { DEFAULT_CRON_MAX_CONCURRENT_RUNS } from "../../config/cron-limits.js";
+import { clearOwnedCronRunState } from "./run-lifecycle.js";
 import type { CronServiceState } from "./state.js";
 
 export function resolveRunConcurrency(): number {
@@ -132,18 +133,11 @@ export function clearQueuedCronRunReservationMarker(
   if (reservation?.identity !== identity) {
     return false;
   }
-  const queuedMatches = reservation.markerAtMs === jobState.queuedAtMs;
-  const runningMatches = reservation.markerAtMs === jobState.runningAtMs;
-  if (!queuedMatches && !runningMatches) {
+  const cleared = clearOwnedCronRunState(jobState, reservation.markerAtMs);
+  if (cleared.kind !== "applied") {
     return false;
   }
   restoreQueuedCronRunReservationLastError(state, jobId, identity, jobState);
-  if (queuedMatches) {
-    delete jobState.queuedAtMs;
-  }
-  if (runningMatches) {
-    delete jobState.runningAtMs;
-  }
   return true;
 }
 

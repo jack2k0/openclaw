@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   activateCronRunState,
+  clearOwnedCronRunState,
   clearCronRunState,
   readCronRunLifecycle,
   releaseQueuedCronRunState,
@@ -80,5 +81,20 @@ describe("cron run lifecycle", () => {
     });
     expect(state).toEqual({ lastError: "previous" });
     expect(clearCronRunState(state).kind).toBe("unchanged");
+  });
+
+  it("clears only markers owned by the exact process reservation", () => {
+    const state = { queuedAtMs: 10, runningAtMs: 20, lastError: "previous" };
+
+    expect(clearOwnedCronRunState(state, 10)).toMatchObject({
+      kind: "applied",
+      previous: { kind: "invalid" },
+      current: { kind: "running", startedAtMs: 20 },
+    });
+    expect(clearOwnedCronRunState(state, 10)).toMatchObject({
+      kind: "rejected",
+      reason: "marker-mismatch",
+    });
+    expect(state).toEqual({ runningAtMs: 20, lastError: "previous" });
   });
 });
