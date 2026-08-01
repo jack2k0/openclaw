@@ -18,7 +18,7 @@ import {
 import {
   activateCronRunState,
   clearOwnedCronRunState,
-  releaseQueuedCronRunState,
+  clearQueuedCronRunMarker,
   reserveCronRunState,
 } from "./run-lifecycle.js";
 import { type CronServiceState, emit } from "./state.js";
@@ -255,18 +255,13 @@ async function planStartupCatchup(
       );
     }
     const reservationRollbackSnapshot = snapshotStoreForRollback(state);
-    for (const job of startupCandidates) {
-      const reservation = reserveCronRunState(job.state, now);
-      if (reservation.kind !== "applied") {
-        throw new Error(
-          `cron: failed to reserve startup catch-up job ${job.id}: ${reservation.kind}`,
-        );
-      }
-    }
+    const reservableStartupCandidates = startupCandidates.filter(
+      (job) => reserveCronRunState(job.state, now).kind === "applied",
+    );
     await persistOrRestore(state, reservationRollbackSnapshot);
 
     return {
-      candidates: startupCandidates.map((job) => ({
+      candidates: reservableStartupCandidates.map((job) => ({
         jobId: job.id,
         job,
         reservedAtMs: now,
@@ -308,7 +303,7 @@ async function executeStartupCatchupPlan(
             return undefined;
           }
           const dueProbe = structuredClone(job);
-          releaseQueuedCronRunState(dueProbe.state, candidate.reservedAtMs);
+          clearQueuedCronRunMarker(dueProbe.state, candidate.reservedAtMs);
           if (
             !isRunnableJob({
               state,
@@ -319,7 +314,7 @@ async function executeStartupCatchupPlan(
             })
           ) {
             const rollbackSnapshot = snapshotStoreForRollback(state);
-            releaseQueuedCronRunState(job.state, candidate.reservedAtMs);
+            clearQueuedCronRunMarker(job.state, candidate.reservedAtMs);
             recomputeNextRunsForMaintenance(state, { repairFutureCronNextRunAtMs: false });
             await persistOrRestore(state, rollbackSnapshot);
             releaseQueuedCronRun(state, candidate.jobId, candidate.reservationIdentity);

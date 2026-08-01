@@ -127,14 +127,14 @@ Each phase is reversible independently. Remove caller imports and restore the pr
 
 #### Automated
 
-- [x] 3.1 Route owned reservation cleanup through lifecycle transitions
-- [x] 3.2 Route terminal and restart marker cleanup through lifecycle transitions
-- [x] 3.3 Pass completion, restart and task-history regressions
+- [x] 3.1 Route owned reservation cleanup through lifecycle transitions — aea1472ae4c
+- [x] 3.2 Route terminal and restart marker cleanup through lifecycle transitions — aea1472ae4c
+- [x] 3.3 Pass completion, restart and task-history regressions — aea1472ae4c
 
 ### Phase 4: Verify and package Architect evidence
 
 #### Automated
 
-- [ ] 4.1 Pass the complete Cron test shard and repository quality checks
-- [ ] 4.2 Audit scope and implementation drift against the plan
-- [ ] 4.3 Record final verification and Architect hand-off evidence
+- [x] 4.1 Pass the complete Cron test shard and repository quality checks
+- [x] 4.2 Audit scope and implementation drift against the plan
+- [x] 4.3 Record final verification and Architect hand-off evidence

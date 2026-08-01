@@ -1,7 +1,7 @@
 # Verification baseline
 
-Date: 2026-08-01  
-Git SHA: `1e83395d142ad69af466255eaaf481767a45927c`  
+Date: 2026-08-01
+Git SHA: `1e83395d142ad69af466255eaaf481767a45927c`
 Branch: `architect/cron-domain-boundary`
 
 ## Toolchain

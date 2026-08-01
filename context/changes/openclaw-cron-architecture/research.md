@@ -13,10 +13,10 @@ last_updated_by: Codex
 
 # Research: OpenClaw Cron run lifecycle
 
-**Date**: 2026-08-01T23:44:00+02:00  
-**Researcher**: Codex  
-**Git Commit**: `1e83395d142ad69af466255eaaf481767a45927c`  
-**Branch**: `architect/cron-domain-boundary`  
+**Date**: 2026-08-01T23:44:00+02:00
+**Researcher**: Codex
+**Git Commit**: `1e83395d142ad69af466255eaaf481767a45927c`
+**Branch**: `architect/cron-domain-boundary`
 **Repository**: `openclaw/openclaw`
 
 ## Research question

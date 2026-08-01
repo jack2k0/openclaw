@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   activateCronRunState,
-  clearOwnedCronRunState,
   clearCronRunState,
+  clearOwnedCronRunState,
+  clearQueuedCronRunMarker,
+  clearRunningCronRunMarker,
   readCronRunLifecycle,
   releaseQueuedCronRunState,
   reserveCronRunState,
@@ -63,6 +65,17 @@ describe("cron run lifecycle", () => {
     expect(state).toEqual({ queuedAtMs: 10 });
   });
 
+  it.each([
+    [{}, "not-queued"],
+    [{ runningAtMs: 20 }, "run-active"],
+    [{ queuedAtMs: 10, runningAtMs: 20 }, "invalid-state"],
+  ] as const)("rejects activation from %j without mutation", (state, reason) => {
+    const before = structuredClone(state);
+
+    expect(activateCronRunState(state, 10, 30)).toMatchObject({ kind: "rejected", reason });
+    expect(state).toEqual(before);
+  });
+
   it("releases only the exact queued reservation", () => {
     const state = { queuedAtMs: 10, lastError: "previous" };
 
@@ -96,5 +109,30 @@ describe("cron run lifecycle", () => {
       reason: "marker-mismatch",
     });
     expect(state).toEqual({ runningAtMs: 20, lastError: "previous" });
+  });
+
+  it("clears a running-only marker owned by the process reservation", () => {
+    const state = { runningAtMs: 20, lastError: "previous" };
+
+    expect(clearOwnedCronRunState(state, 20)).toMatchObject({
+      kind: "applied",
+      previous: { kind: "running", startedAtMs: 20 },
+      current: { kind: "idle" },
+    });
+    expect(state).toEqual({ lastError: "previous" });
+  });
+
+  it("can repair one invalid projection field without discarding the other", () => {
+    const queuedRepair = { queuedAtMs: 10, runningAtMs: 10 };
+    const runningRepair = { queuedAtMs: 10, runningAtMs: 10 };
+
+    expect(clearQueuedCronRunMarker(queuedRepair, 10)).toMatchObject({
+      kind: "applied",
+      current: { kind: "running", startedAtMs: 10 },
+    });
+    expect(clearRunningCronRunMarker(runningRepair, 10)).toMatchObject({
+      kind: "applied",
+      current: { kind: "queued", reservedAtMs: 10 },
+    });
   });
 });

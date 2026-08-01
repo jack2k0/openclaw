@@ -31,7 +31,7 @@ import {
 import {
   activateCronRunState,
   clearOwnedCronRunState,
-  releaseQueuedCronRunState,
+  clearQueuedCronRunMarker,
   reserveCronRunState,
 } from "./run-lifecycle.js";
 import { type CronServiceState, emit } from "./state.js";
@@ -226,14 +226,11 @@ async function onAdmittedTimer(state: CronServiceState) {
 
       const now = state.deps.nowMs();
       const reservationRollbackSnapshot = snapshotStoreForRollback(state);
-      for (const job of due) {
-        const reservation = reserveCronRunState(job.state, now);
-        if (reservation.kind !== "applied") {
-          throw new Error(`cron: failed to reserve runnable job ${job.id}: ${reservation.kind}`);
-        }
-      }
+      const reservableDue = due.filter(
+        (job) => reserveCronRunState(job.state, now).kind === "applied",
+      );
       await persistOrRestore(state, reservationRollbackSnapshot);
-      const reservedDue = due.map((job) => ({
+      const reservedDue = reservableDue.map((job) => ({
         id: job.id,
         job,
         reservedAtMs: now,
@@ -265,7 +262,7 @@ async function onAdmittedTimer(state: CronServiceState) {
                 candidate.reservationIdentity,
                 persistedJob.state,
               );
-              releaseQueuedCronRunState(persistedJob.state, persistedJob.state.queuedAtMs);
+              clearQueuedCronRunMarker(persistedJob.state, persistedJob.state.queuedAtMs);
               pendingReleases.push(candidate);
             } else {
               releaseQueuedCronRun(state, candidate.id, candidate.reservationIdentity);
@@ -447,13 +444,13 @@ async function onAdmittedTimer(state: CronServiceState) {
                   return undefined;
                 }
                 const dueProbe = structuredClone(job);
-                releaseQueuedCronRunState(dueProbe.state, due.reservedAtMs);
+                clearQueuedCronRunMarker(dueProbe.state, due.reservedAtMs);
                 if (
                   !isJobEnabled(job) ||
                   !isRunnableJob({ state, job: dueProbe, nowMs: state.deps.nowMs() })
                 ) {
                   const rollbackSnapshot = snapshotStoreForRollback(state);
-                  releaseQueuedCronRunState(job.state, due.reservedAtMs);
+                  clearQueuedCronRunMarker(job.state, due.reservedAtMs);
                   await persistOrRestore(state, rollbackSnapshot);
                   releaseQueuedCronRun(state, due.id, due.reservationIdentity);
                   return undefined;

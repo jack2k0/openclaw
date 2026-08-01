@@ -129,6 +129,30 @@ export function clearOwnedCronRunState(
   return { kind: "applied", previous, current: readCronRunLifecycle(state) };
 }
 
+export function clearQueuedCronRunMarker(
+  state: CronRunMarkerState,
+  expectedReservedAtMs: number,
+): CronRunTransitionResult {
+  const previous = readCronRunLifecycle(state);
+  if (state.queuedAtMs !== expectedReservedAtMs) {
+    return { kind: "rejected", reason: "marker-mismatch", current: previous };
+  }
+  delete state.queuedAtMs;
+  return { kind: "applied", previous, current: readCronRunLifecycle(state) };
+}
+
+export function clearRunningCronRunMarker(
+  state: CronRunMarkerState,
+  expectedStartedAtMs: number,
+): CronRunTransitionResult {
+  const previous = readCronRunLifecycle(state);
+  if (state.runningAtMs !== expectedStartedAtMs) {
+    return { kind: "rejected", reason: "marker-mismatch", current: previous };
+  }
+  delete state.runningAtMs;
+  return { kind: "applied", previous, current: readCronRunLifecycle(state) };
+}
+
 /** Clears lifecycle markers when the caller owns terminal or recovery policy. */
 export function clearCronRunState(state: CronRunMarkerState): CronRunTransitionResult {
   const current = readCronRunLifecycle(state);
