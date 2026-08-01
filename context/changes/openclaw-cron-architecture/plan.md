@@ -135,6 +135,6 @@ Each phase is reversible independently. Remove caller imports and restore the pr
 
 #### Automated
 
-- [x] 4.1 Pass the complete Cron test shard and repository quality checks
-- [x] 4.2 Audit scope and implementation drift against the plan
-- [x] 4.3 Record final verification and Architect hand-off evidence
+- [x] 4.1 Pass the complete Cron test shard and repository quality checks — ae0564d27ec
+- [x] 4.2 Audit scope and implementation drift against the plan — ae0564d27ec
+- [x] 4.3 Record final verification and Architect hand-off evidence — ae0564d27ec
