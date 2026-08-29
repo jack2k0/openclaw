@@ -19,8 +19,8 @@ and [`artifact-3-contributors.md`](artifact-3-contributors.md). Frozen at `1e833
 OpenClaw is a platform monorepo built around a local Gateway that brokers between chat channels, model
 agents and a plugin system; 30,380 tracked files across 176 pnpm workspaces and 75,154 commits, all of it
 written since 2025-11-24. Calendar-young, legacy-grade: the velocity, not the age, is what makes it hard.
-Work concentrates in `extensions/` and `src/agents/`, which together carry more commits over the last year
-than every other area combined. The pain is not structural sprawl — the plugin seam and the transaction
+Work concentrates in `extensions/` (18,184 commits over the last year) and `src/agents/` (12,767) — the two
+largest single areas, though together still under half of all measured activity. The pain is not structural sprawl — the plugin seam and the transaction
 boundaries are genuinely well drawn — but the density of state that lives in optional persisted fields and
 is written by many procedural owners. `src/cron` is the clearest instance and the area this map covers at
 code-flow depth. Everything else is mapped at subsystem level only.
@@ -122,7 +122,7 @@ neither indicates that a human reasoned about two files together. Discount them.
 | `src/cron/service/timer.ts` and its successors      | churn 11,500 across 201 touches; the former scheduler monolith, decomposed recently and still the densest concurrency logic in the subsystem                    |
 | `src/cron/isolated-agent/run.ts`                    | churn 10,397 across 296 touches; the execution and delivery seam, where idempotency bugs actually landed                                                        |
 | `src/cron/store.ts` and the SQLite path             | churn 5,391; a broad migration here was reverted 18 minutes after landing (`f91de52f0d23` → `694ca50e9775`) before a scoped one succeeded                       |
-| `src/cron/service/jobs.ts`                          | churn 4,622; aggregate construction _and_ security policy in one file, and it is CODEOWNERS-routed to the security team                                         |
+| `src/cron/service/jobs.ts`                          | churn 4,622; aggregate construction _and_ security policy in one file, and it is CODEOWNERS-routed to `@openclaw/openclaw-secops`                               |
 | Persisted run markers (`queuedAtMs`, `runningAtMs`) | ten production modules write them across thirty-six sites; no single owner enforces the valid transitions                                                       |
 | `packages/gateway-protocol/`                        | small and quiet, but it is the wire contract for `ui/` and both native apps; a breaking change here is invisible in the TypeScript graph for the mobile clients |
 
@@ -132,13 +132,13 @@ Ownership is concentrated far more than the contributor count suggests: `src/cro
 names, but one person authored 54.2% of its commits and the top three account for 66.0%. Current-line blame on
 the core scheduler and store selection is 88.2% one author.
 
-| Zone                                              | Ask                                                                                                                                      |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Cron scheduling, timers, run lifecycle            | Peter Steinberger (837 of 1,544 Cron commits; 88.2% blame on the scheduler core)                                                         |
-| Cron execution and delivery                       | Peter Steinberger, then Vincent Koc (116 Cron commits)                                                                                   |
-| `src/cron/stagger.ts`, `src/cron/service/jobs.ts` | **the security team** — explicitly routed in `.github/CODEOWNERS:48-49`; do not change authority policy or job construction without them |
-| Broader Cron history and regressions              | Shakker (66 commits), Ayaan Zaidi (37)                                                                                                   |
-| Anything outside Cron                             | not measured — see Limits                                                                                                                |
+| Zone                                              | Ask                                                                                                                                                |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cron scheduling, timers, run lifecycle            | Peter Steinberger (837 of 1,544 Cron commits; 88.2% blame on the scheduler core)                                                                   |
+| Cron execution and delivery                       | Peter Steinberger, then Vincent Koc (116 Cron commits)                                                                                             |
+| `src/cron/stagger.ts`, `src/cron/service/jobs.ts` | **`@openclaw/openclaw-secops`** — explicitly routed in `.github/CODEOWNERS:48-49`; do not change authority policy or job construction without them |
+| Broader Cron history and regressions              | Shakker (66 commits), Ayaan Zaidi (37)                                                                                                             |
+| Anything outside Cron                             | not measured — see Limits                                                                                                                          |
 
 ## 6. First day
 
