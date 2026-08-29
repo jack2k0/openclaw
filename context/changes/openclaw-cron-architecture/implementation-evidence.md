@@ -58,18 +58,18 @@ Eligibility, persistence-before-side-effects, schedule ownership, ledger reconci
 
 ## Verification record
 
-| Gate                                         | Result                                                                                                                                                  |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pure lifecycle unit tests                    | 1 file, 18 tests passed                                                                                                                                 |
-| Frozen characterization suite plus lifecycle | 8 files, 176 tests passed after review hardening                                                                                                        |
-| Complete Cron shard in sandbox               | 159 files passed; 1937 tests passed; 4 tests blocked only by sandbox `listen`/`ps` permissions                                                          |
-| Permission-dependent retry                   | 2 files, 11 tests passed outside the sandbox, including all 4 previously blocked tests                                                                  |
-| Repository preflight guards                  | all 17 guards passed                                                                                                                                    |
-| Typecheck                                    | prod, scripts and test-root checks passed                                                                                                               |
-| Changed-file lint                            | 9 touched TypeScript files passed Oxc with `--deny-warnings` and the core tsconfig                                                                      |
-| Full lint                                    | blocked by unrelated parent `/Users/jack2k/git/10xdevs_builder/tsconfig.json` using removed `baseUrl`; OpenClaw typechecks and changed-file lint passed |
-| Production build                             | passed in 2m 29s, including plugin SDK, runtime postbuild and Control UI                                                                                |
-| Diff hygiene                                 | `git diff --check` and excluded-scope audit performed before final commit                                                                               |
+| Gate                                         | Result                                                                                                                                                                       |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pure lifecycle unit tests                    | 1 file, 18 tests passed                                                                                                                                                      |
+| Frozen characterization suite plus lifecycle | 8 files, 176 tests passed after review hardening                                                                                                                             |
+| Complete Cron shard in sandbox               | 159 files passed; 1937 tests passed; 4 tests blocked only by sandbox `listen`/`ps` permissions                                                                               |
+| Permission-dependent retry                   | 2 files, 11 tests passed outside the sandbox, including all 4 previously blocked tests                                                                                       |
+| Repository preflight guards                  | all 17 guards passed                                                                                                                                                         |
+| Typecheck                                    | prod, scripts and test-root checks passed                                                                                                                                    |
+| Changed-file lint                            | 9 touched TypeScript files passed Oxc with `--deny-warnings` and the core tsconfig                                                                                           |
+| Full lint                                    | passed on 2026-08-29 (`pnpm lint`, exit 0) after the parent workspace dropped the removed `baseUrl`; previously blocked by `/Users/jack2k/git/10xdevs_builder/tsconfig.json` |
+| Production build                             | passed in 2m 29s, including plugin SDK, runtime postbuild and Control UI                                                                                                     |
+| Diff hygiene                                 | `git diff --check` and excluded-scope audit performed before final commit                                                                                                    |
 
 The complete Cron result is established in two runs because the managed sandbox forbids local listeners and `ps`. The second run used only the two affected test files and passed all 11 tests.
 
@@ -82,7 +82,7 @@ Intentional remaining debt:
 - manual/stream preparation still owns its existing marker mutations;
 - delivery remains a separate high-churn boundary;
 - no repository port was added around SQLite;
-- the parent-workspace `baseUrl` incompatibility should be fixed in SecureSprint separately, not inside OpenClaw.
+- ~~the parent-workspace `baseUrl` incompatibility should be fixed in SecureSprint separately, not inside OpenClaw~~ — resolved 2026-08-29; `pnpm lint` now completes here with exit 0.
 
 ## Suggested evidence screenshots
 
