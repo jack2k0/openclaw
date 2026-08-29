@@ -3,6 +3,7 @@ import { resolveCronDeliveryPlan, resolveFailureDestination } from "../delivery-
 import { parseAbsoluteTimeMs } from "../parse.js";
 import type { CronRunLogEntry } from "../run-log-types.js";
 import type { CronJob, CronRunStatus } from "../types.js";
+import { clearRunningCronRunMarker } from "./run-lifecycle.js";
 import type { CronServiceState } from "./state.js";
 import {
   applyJobResult,
@@ -73,7 +74,7 @@ export function markInterruptedStartupRun(params: {
     "cron: marking interrupted running job failed on startup",
   );
 
-  job.state.runningAtMs = undefined;
+  clearRunningCronRunMarker(job.state, runningAtMs);
   job.state.lastRunAtMs = runningAtMs;
   job.state.lastRunStatus = "error";
   job.state.lastStatus = "error";

@@ -15,6 +15,12 @@ import {
   runWithCronAdmission,
   updateQueuedCronRunReservationMarker,
 } from "./run-admission.js";
+import {
+  activateCronRunState,
+  clearOwnedCronRunState,
+  clearQueuedCronRunMarker,
+  reserveCronRunState,
+} from "./run-lifecycle.js";
 import { type CronServiceState, emit } from "./state.js";
 import { ensureLoaded, persist, persistOrRestore, snapshotStoreForRollback } from "./store.js";
 import { tryCreateCronTaskRun } from "./task-runs.js";
@@ -249,13 +255,13 @@ async function planStartupCatchup(
       );
     }
     const reservationRollbackSnapshot = snapshotStoreForRollback(state);
-    for (const job of startupCandidates) {
-      job.state.queuedAtMs = now;
-    }
+    const reservableStartupCandidates = startupCandidates.filter(
+      (job) => reserveCronRunState(job.state, now).kind === "applied",
+    );
     await persistOrRestore(state, reservationRollbackSnapshot);
 
     return {
-      candidates: startupCandidates.map((job) => ({
+      candidates: reservableStartupCandidates.map((job) => ({
         jobId: job.id,
         job,
         reservedAtMs: now,
@@ -297,7 +303,7 @@ async function executeStartupCatchupPlan(
             return undefined;
           }
           const dueProbe = structuredClone(job);
-          delete dueProbe.state.queuedAtMs;
+          clearQueuedCronRunMarker(dueProbe.state, candidate.reservedAtMs);
           if (
             !isRunnableJob({
               state,
@@ -308,7 +314,7 @@ async function executeStartupCatchupPlan(
             })
           ) {
             const rollbackSnapshot = snapshotStoreForRollback(state);
-            delete job.state.queuedAtMs;
+            clearQueuedCronRunMarker(job.state, candidate.reservedAtMs);
             recomputeNextRunsForMaintenance(state, { repairFutureCronNextRunAtMs: false });
             await persistOrRestore(state, rollbackSnapshot);
             releaseQueuedCronRun(state, candidate.jobId, candidate.reservationIdentity);
@@ -317,8 +323,11 @@ async function executeStartupCatchupPlan(
           const startedAt = state.deps.nowMs();
           const previousLastError = job.state.lastError;
           const activationRollbackSnapshot = snapshotStoreForRollback(state);
-          delete job.state.queuedAtMs;
-          job.state.runningAtMs = startedAt;
+          const activation = activateCronRunState(job.state, candidate.reservedAtMs, startedAt);
+          if (activation.kind !== "applied") {
+            releaseQueuedCronRun(state, candidate.jobId, candidate.reservationIdentity);
+            return undefined;
+          }
           job.state.lastError = undefined;
           await persistOrRestore(state, activationRollbackSnapshot);
           updateQueuedCronRunReservationMarker(
@@ -331,7 +340,7 @@ async function executeStartupCatchupPlan(
           if (state.stopped || state.restartRecoveryPending) {
             job.state.lastError = previousLastError;
             const rollbackSnapshot = snapshotStoreForRollback(state);
-            delete job.state.runningAtMs;
+            clearOwnedCronRunState(job.state, startedAt);
             await persistOrRestore(state, rollbackSnapshot);
             releaseQueuedCronRun(state, candidate.jobId, candidate.reservationIdentity);
             return undefined;
@@ -370,7 +379,6 @@ async function runStartupCatchupCandidate(
 ): Promise<TimedCronRunOutcome> {
   const { startedAt } = candidate;
   const executionJob = structuredClone(candidate.job);
-  executionJob.state.runningAtMs = startedAt;
   const taskRunId = tryCreateCronTaskRun({
     state,
     job: executionJob,

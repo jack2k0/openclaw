@@ -13,6 +13,7 @@ import { createCronStreamSourceIdentity, resolveCronStreamBatching } from "../st
 import type { CronJob, CronSchedule } from "../types.js";
 import { normalizePayloadToSystemText } from "./normalize.js";
 import { isQueuedCronRun, isQueuedForceCronRun } from "./run-admission.js";
+import { clearQueuedCronRunMarker, clearRunningCronRunMarker } from "./run-lifecycle.js";
 import type { CronServiceState } from "./state.js";
 
 const STUCK_RUN_MS = 2 * 60 * 60 * 1000;
@@ -468,7 +469,7 @@ function normalizeJobTickState(params: { state: CronServiceState; job: CronJob; 
       job.state.queuedAtMs !== undefined &&
       !isQueuedForceCronRun(state, job.id, job.state.queuedAtMs)
     ) {
-      job.state.queuedAtMs = undefined;
+      clearQueuedCronRunMarker(job.state, job.state.queuedAtMs);
       changed = true;
     }
     if (
@@ -476,7 +477,7 @@ function normalizeJobTickState(params: { state: CronServiceState; job: CronJob; 
       !isQueuedForceCronRun(state, job.id, job.state.runningAtMs) &&
       !isCronJobActive(job.id)
     ) {
-      job.state.runningAtMs = undefined;
+      clearRunningCronRunMarker(job.state, job.state.runningAtMs);
       changed = true;
     }
     return { changed, skip: true };
@@ -507,7 +508,7 @@ function normalizeJobTickState(params: { state: CronServiceState; job: CronJob; 
       { jobId: job.id, queuedAtMs: queuedAt },
       "cron: clearing stuck queued marker",
     );
-    job.state.queuedAtMs = undefined;
+    clearQueuedCronRunMarker(job.state, queuedAt);
     changed = true;
   }
 
@@ -521,7 +522,7 @@ function normalizeJobTickState(params: { state: CronServiceState; job: CronJob; 
       { jobId: job.id, runningAtMs: runningAt },
       "cron: clearing stuck running marker",
     );
-    job.state.runningAtMs = undefined;
+    clearRunningCronRunMarker(job.state, runningAt);
     changed = true;
     const nextRun = job.state.nextRunAtMs;
     const lastRun = job.state.lastRunAtMs;

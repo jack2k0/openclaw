@@ -3,6 +3,7 @@ import { nextWakeAtMs, recomputeNextRunsForMaintenance } from "./jobs.js";
 import { locked } from "./locked.js";
 import { emitCronRunFinished } from "./ops-run-preparation.js";
 import { cancelCronRunAdmissionWaiters } from "./run-admission.js";
+import { clearQueuedCronRunMarker } from "./run-lifecycle.js";
 import {
   type InterruptedStartupRun,
   markInterruptedStartupRun,
@@ -39,7 +40,7 @@ export async function start(state: CronServiceState) {
           { jobId: job.id, queuedAtMs: job.state.queuedAtMs },
           "cron: releasing queued job reservation on startup",
         );
-        job.state.queuedAtMs = undefined;
+        clearQueuedCronRunMarker(job.state, job.state.queuedAtMs);
         repairedAnyStartupRun = true;
       }
       if (typeof job.state.runningAtMs === "number") {
