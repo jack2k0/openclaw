@@ -73,6 +73,11 @@ Eligibility, persistence-before-side-effects, schedule ownership, ledger reconci
 
 The complete Cron result is established in two runs because the managed sandbox forbids local listeners and `ps`. The second run used only the two affected test files and passed all 11 tests.
 
+Re-verified on 2026-08-29 outside the sandbox on Node 26.7.0 / pnpm 11.15.1, where a single run covers
+everything the split runs covered: `node scripts/run-vitest.mjs src/cron` reports **161 files, 1946 tests
+passed** in 131 s, exit 0. The pure lifecycle unit test reports 18 passed, and `src/cron/service` reports
+27 files and 436 tests passed.
+
 ## Scope audit
 
 Expected production surface is limited to the pure module, its unit test and seven existing Cron service modules. Generated build output remained ignored. The research/context artifacts are documentation only.
